@@ -25,3 +25,9 @@
 离线与发布清单新增garden.js、garden.css、residents-v2.png，版本0.10.0。未接通DeepSeek或Cloudflare，不产生真实模型调用。iPhone真机尚未验收；浏览器尺寸验证不等同于真机测试。
 
 41个JavaScript文件、68项离线资源、加载顺序与发布白名单检查通过；桌面白名单119个文件，不含个人存档或测试夹具。
+
+## 发布
+
+游戏提交24e285ca314d3cbbc9ae54f15f2cbe715ab7b8de；[Pages #9](https://github.com/moriarimota/dreamw/actions/runs/47283399520)规则检查、白名单打包和部署全部成功。D盘本地网页包72个文件、源码包165个文件，压缩完整性和私人文件排除检查通过。
+
+71个公网可请求资源与该提交的Git对象逐字节一致；本地核验记录releases/v0.10.0-live-verification.json。初次Python下载有网络超时，改用系统HTTP客户端完整复核71/71。公网浏览器从v0.9缓存通过设置检查更新，下载较慢出现提示后再次检查，成功切换v0.10.0并显示68项离线素材就绪；未清理站点数据。公开版“小院”入口与工具条亦已打开核对。

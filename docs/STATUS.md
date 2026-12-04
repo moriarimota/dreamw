@@ -1,6 +1,6 @@
 # 当前项目状态
 
-版本：《梦乡》v0.10.0，2026-12-04完成小院与居民改造，正在进行最终发布验收。本页是当前状态总表。
+版本：《梦乡》v0.10.0，2026-12-04完成小院与居民改造并部署至GitHub Pages。本页是当前状态总表。
 
 ## 本轮改变
 
@@ -15,9 +15,9 @@
 
 主项目D:/WitchLife，桌面启动程序已在本机重新编译。双击“启动AI助手.cmd”配置电脑AI；“部署手机AI.cmd”用于个人Cloudflare Free账号。说明见[AI助手](../server/README.md)。没有迁入旧电脑的user-data/state.json，也未替换真实世界。
 
-本机Git Credential Manager已识别moriarimota，已将游戏提交7899037ec6fa72e9cf811c8e807afa3d87f4f282推送至main。[Pages #8](https://github.com/moriarimota/dreamw/actions/runs/45371235757)检查与部署成功。
+本机Git Credential Manager已识别moriarimota，已将游戏提交24e285ca314d3cbbc9ae54f15f2cbe715ab7b8de推送至main。[Pages #9](https://github.com/moriarimota/dreamw/actions/runs/47283399520)检查与部署成功。
 
-手机游戏地址：https://moriarimota.github.io/dreamw/ 。公网浏览器已确认“离线已就绪 · v0.9.0 · 65 项素材”；旧入口可在设置中检查游戏更新。68个公开可请求资源已核对，内容与发布提交一致（本机部分文件仅CRLF/LF换行不同）。更新程序不会自动同步个人世界；手机和电脑继续使用导出/导入。
+手机游戏地址：https://moriarimota.github.io/dreamw/ 。公网71个可请求资源与游戏提交逐字节一致，浏览器从旧v0.9缓存升级后确认“离线已就绪 · v0.10.0 · 68 项素材”。旧入口可在设置中检查游戏更新；若提示下载未结束，保持联网，稍后再检查。更新程序不会自动同步个人世界；手机和电脑继续使用导出/导入。
 
 ## 验证
 
