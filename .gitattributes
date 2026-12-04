@@ -1,0 +1,2 @@
+# Offline fingerprints must describe exactly the bytes deployed on every OS.
+game/** -text
