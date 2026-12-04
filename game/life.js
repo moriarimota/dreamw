@@ -45,7 +45,7 @@
     help:{title:'帮灰团整理手作棚',place:'forestStudio',detail:'帮忙整理木盒、种子袋和画纸，完成后收到一份星砂谢礼。',durations:[15,22]},
     deliver:{title:'替邻居送一封信',place:'forestCamp',detail:'把小纸信带到营地，再沿林间小路散散步。',durations:[12,20]},
     walk: {title:'陪你在街区走一会儿',place:'gardenPath',detail:'沿路慢慢走，到地方后停一会儿，再接着原来的计划。',durations:[1]},
-    garden: {title:'去河畔照料小田',place:'riverFarm',detail:'看看哪块地该种下种子、添一点水，或收下成熟的作物。',durations:[12,18,25]},
+    garden: {title:'去小院照料菜地',place:'riverFarm',detail:'看看哪块地该种下种子、添一点水，或收下成熟的作物。',durations:[12,18,25]},
     fish: {title:'带着鱼竿去河边',place:'riverJetty',detail:'鱼饵放进了小罐，去木栈桥安静等一条鱼。',durations:[20,30,40]},
     market: {title:'去河畔商店看一看',place:'riverShop',detail:'看看种子和渔具，记下想买的东西。逛逛不会擅自花掉你的星砂。',durations:[12,18]},
     read: { title: '在窗边慢慢看书', place: 'bed', detail: '书页夹着一片叶子。你随时可以坐下来，一起读她正读的这一段。', durations: [150, 180, 210] },
@@ -413,7 +413,7 @@
     const c=s.village.contacts[npcId];let text='',key=null,sources=[];
     if(action==='talk'){c.talks=Math.min(1000000,c.talks+1);if(!c.met){c.met=true;key='neighbor:met:'+npcId;text='认识了'+n.name+'。'+n.intro;}else text=n.name+'：'+n.reason;}
     else if(action==='borrow'){if(npcId!=='moss')throw Error('这位邻居没有这本书');if(c.borrowed)throw Error('苔米的书已经借过了。');c.met=true;c.borrowed=true;c.readBefore=s.books.find(b=>b.id==='stars').readCount;text='苔米借给你们一本《小星星的野外观察》，请你们留意附页的梦种植物。';key='neighbor:borrow';}
-    else if(action==='return'){if(npcId!=='moss'||!c.borrowed||c.returned)throw Error('现在没有需要归还的书');if(s.books.find(b=>b.id==='stars').readCount<=c.readBefore)throw Error('先读完借来的这一本，再来交流发现吧。');if(s.country.seeds.moonflower>=1000000)throw Error('种子盒满了，先种下一些吧');c.returned=true;s.country.seeds.moonflower++;text='还书时，你们和苔米聊了植物附页。她送来一颗月见花种子，可以种进河畔小田。';key='neighbor:return';sources=s.knowledge.filter(k=>k.key==='book:stars').map(k=>k.id);}
+    else if(action==='return'){if(npcId!=='moss'||!c.borrowed||c.returned)throw Error('现在没有需要归还的书');if(s.books.find(b=>b.id==='stars').readCount<=c.readBefore)throw Error('先读完借来的这一本，再来交流发现吧。');if(s.country.seeds.moonflower>=1000000)throw Error('种子盒满了，先种下一些吧');c.returned=true;s.country.seeds.moonflower++;text='还书时，你们和苔米聊了植物附页。她送来一颗月见花种子，可以种进家门口的小田。';key='neighbor:return';sources=s.knowledge.filter(k=>k.key==='book:stars').map(k=>k.id);}
     else if(action==='show'){const creation=s.creations.find(p=>!c.seen.includes(p.id));if(!creation)throw Error('先留颗梦种，让它变成一件东西，再来分享吧。');c.met=true;c.seen.push(creation.id);text=n.name+'记住了你们分享的「'+creation.name+'」，它来自你留下的一颗梦种。';sources=[creation.id,creation.fragmentId];key='neighbor:show:'+npcId+':'+creation.id;}
     else throw Error('还没有这种互动');
     if(key){event(s,key,'neighbor',text,now,sources);remember(s,key,text,now,'neighbor');}return text;
@@ -427,6 +427,13 @@
     else if(kind==='hello'){h.comfort=Math.min(100,h.comfort+2);message='你们靠在一起，安静待了一会儿。';remember(s,'hello:'+s.world.day,message,s.lastAdvancedAt,'together');}
     else throw Error('还没有这种互动');
     event(s,'home:'+kind+':'+Math.floor(s.lastAdvancedAt/MINUTE),'care',message,s.lastAdvancedAt,[]);return message;
+  }
+  function gardenAction(s,kind,data,now){
+    if(!['plant','water','harvest'].includes(kind))throw Error('这件事不在田边做');
+    const target=V.plotApproach(data?.plot),at=Math.max(now,s.lastAdvancedAt),p=V.position(s,at);
+    if(p.moving||(s.village.journey&&s.village.journey.endsAt>at)||V.dist(p,target)>48)throw Error('先走到这块田边，再动手。');
+    advance(s,now);const settled=V.position(s,s.lastAdvancedAt);if(s.village.journey||V.dist(settled,target)>48)throw Error('她已经动身，先回到这块田边吧。');
+    return countryAction(s,kind,data,s.lastAdvancedAt);
   }
   function countryAction(s,kind,data,now){if(s.activity.kind==='game')holdGame(s,now);else advance(s,now);const message=E.action(s,kind,data||{},s.lastAdvancedAt);event(s,'country:'+id(s,'care'),'country',message,s.lastAdvancedAt,[]);if(kind==='harvest'&&s.country.harvests===1)remember(s,'country:garden:first',message,s.lastAdvancedAt,'discovery');if(s.country.session?.stage==='caught'&&s.country.caught[s.country.session.species]===1)remember(s,'country:fish:'+s.country.session.species,message,s.lastAdvancedAt,'discovery');fillQueue(s);return message;}
   function setProfile(s,data){const keep=s.avatar.kind==='original'&&data.form==='original',p=C.proposal({...data,form:keep?'sprout':data.form}),avatar=C.clean(data.portrait?{...p.avatar,kind:'portrait',portrait:data.portrait}:keep?{...s.avatar,bio:p.avatar.bio}:p.avatar);const preferences={...s.preferences,name:p.name,...p.personality};if(new TextEncoder().encode(JSON.stringify({...s,preferences,avatar})).length>LIMITS.fileBytes)throw Error('这张图片让存档超过容量，请换一张更小的角色图片');s.preferences=preferences;s.avatar=avatar;}
@@ -665,5 +672,5 @@
     return result;
   }
   function exportState(s) { return JSON.stringify({ ...s, exportedAt: Date.now() }, null, 2); }
-  return { recordConversation, kitchenAction, create, advance, walkTo, residents, neighborAction, countryAction, setProfile, focusHobby, invite, homeAction, setClockOffset, recordMiniGame, holdGame, currentView, interrupt, resume, addFragment, acceptFragment, deferFragment, applyProposal, waterPlant, inspectCreation, decisionView: (s, now) => scores(s, now === undefined ? s.lastAdvancedAt : now, s.activity.kind), validate, exportState, BOOKS, LIMITS, MINUTE, HOUR };
+  return { gardenAction, recordConversation, kitchenAction, create, advance, walkTo, residents, neighborAction, countryAction, setProfile, focusHobby, invite, homeAction, setClockOffset, recordMiniGame, holdGame, currentView, interrupt, resume, addFragment, acceptFragment, deferFragment, applyProposal, waterPlant, inspectCreation, decisionView: (s, now) => scores(s, now === undefined ? s.lastAdvancedAt : now, s.activity.kind), validate, exportState, BOOKS, LIMITS, MINUTE, HOUR };
 });

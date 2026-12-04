@@ -9,9 +9,9 @@
   books:{...point('inside',310,295),name:'窗边的书',action:'books'},stove:{...point('inside',730,310),name:'炉边厨房',action:'stove'},
   desk:{...point('inside',745,475),name:'梦种工作桌',action:'desk'},bed:{...point('inside',350,470),name:'柔软的坐垫',action:'bed'},
   games:{...point('inside',515,445),name:'一起玩会儿',action:'games'},display:{...point('inside',790,580),name:'收藏架',action:'display'},
-  herbs:{...point('village',560,700),name:'小院香草',action:'herbs'},berries:{...point('village',320,705),name:'浆果丛',action:'berries'},
+  herbs:{...point('village',660,650),name:'小院香草',action:'herbs'},berries:{...point('village',265,605),name:'浆果丛',action:'berries'},
   bench:{...point('village',785,590),name:'树下长椅',action:'bench'},birds:{...point('village',735,730),name:'小鸟饮水盆',action:'birds'},
-  farm:{...point('village',1510,845),name:'河畔小田',action:'farm'},shop:{...point('village',1040,545),name:'阿栗的杂货铺',action:'shop'},
+  farm:{...point('village',480,565),name:'家门口的小田',action:'farm'},shop:{...point('village',1040,545),name:'阿栗的杂货铺',action:'shop'},
   fishing:{...point('village',1220,1000),name:'河边钓台',action:'fishing'},neighbor:{...point('village',1710,535),name:'苔米的家',action:'neighbor'},
   dream:{...point('village',1690,1060),name:'梦种花圃',action:'dream'},bridge:{...point('village',1350,670),name:'过桥去走走',action:null}
  };
@@ -28,8 +28,8 @@
   {id:'oak4',frame:3,x:340,y:1200,w:245,h:300,block:[325,1175,30,30]},
   {id:'oak5',frame:3,x:1880,y:1190,w:250,h:310,block:[1865,1165,30,30]},
   {id:'oak6',frame:3,x:870,y:1270,w:260,h:330,block:[855,1245,30,30]},
-  {id:'bush1',frame:6,x:315,y:730,w:125,h:95,block:[275,710,80,25]},
-  {id:'bush2',frame:6,x:560,y:720,w:120,h:80,block:[520,708,80,22]},
+  {id:'bush1',frame:6,x:260,y:610,w:100,h:76,walkThrough:true,block:[275,710,80,25]},
+  {id:'bush2',frame:6,x:665,y:650,w:110,h:74,walkThrough:true,block:[520,708,80,22]},
   {id:'bush3',frame:6,x:940,y:1075,w:115,h:85,block:[900,1060,80,22]},
   {id:'lamp1',frame:7,x:610,y:533,w:65,h:146,block:[602,521,16,14]},
   {id:'lamp2',frame:7,x:1155,y:568,w:65,h:146,block:[1147,556,16,14]},
@@ -48,8 +48,10 @@
  camp:{...point('forest',660,720),name:'野餐营地',action:'camp'}});
  Object.assign(SPOTS,{cafe:{...point('forest',1220,970),name:'豆灯咖啡摊',action:'cafe'},bakery:{...point('forest',610,940),name:'麦芽面包车',action:'bakery'},library:{...point('forest',570,310),name:'墨羽流动书架',action:'library'},apiary:{...point('forest',1190,345),name:'蜜柚蜂蜡工坊',action:'apiary'},orchard:{...point('forest',310,940),name:'桃枝果园',action:'orchard'},teahouse:{...point('forest',840,315),name:'云盏茶席',action:'teahouse'},fishstudy:{...point('forest',795,770),name:'汀汀水边观察站',action:'fishstudy'}});
  const INSIDE_BLOCKS=[[175,150,230,108],[647,160,185,116],[680,360,175,79],[220,345,178,66],[736,490,106,60],[440,338,146,70]];
- const PLOTS=Array.from({length:12},(_,i)=>({x:1480+(i%3)*82,y:714+Math.floor(i/3)*77,w:68,h:58}));
- const paths=[[[480,525],[480,620],[1050,670],[1350,670],[1730,670],[1730,535]],[[1040,530],[1040,670],[1040,995],[1240,1000]],[[480,620],[445,875],[850,995],[1040,995]],[[1480,670],[1495,860],[1675,1000],[1710,1070]],[[785,595],[780,650]]];
+ const PLOTS=Array.from({length:12},(_,i)=>({x:340+(i%4)*72,y:600+Math.floor(i/4)*70,w:60,h:52}));
+  function plotApproach(i){if(!Number.isInteger(i)||!PLOTS[i])throw Error('没有这块田');const p=PLOTS[i];return point('village',p.x+p.w/2,p.y+p.h+9);}
+ function talkApproach(n,from){const options=[[64,8],[-64,8],[0,68],[0,-68]].map(([x,y])=>point(n.area,n.x+x,n.y+y)).filter(p=>walkable(p.area,p.x,p.y));options.sort((a,b)=>dist(a,from)-dist(b,from));return options[0]||nearest(n);}
+ const paths=[[[480,525],[480,560],[640,560],[1050,670],[1350,670],[1730,670],[1730,535]],[[1040,530],[1040,670],[1040,995],[1240,1000]],[[640,560],[660,830],[850,995],[1040,995]],[[1480,670],[1495,860],[1675,1000],[1710,1070]],[[785,595],[780,650]]];
  const dist=(a,b)=>a.area!==b.area?100:Math.hypot(a.x-b.x,a.y-b.y);
  function walkable(area,x,y){
   if(!Number.isFinite(x)||!Number.isFinite(y))return false;
@@ -57,7 +59,7 @@
   if(area==='forest'){if(x<100||x>1436||y<190||y>1070)return false;if(((x-1080)/235)**2+((y-650)/176)**2<1)return false;return !FOREST_PROPS.some(p=>{const[a,b,w,h]=p.block;return x>a-8&&x<a+w+8&&y>b-5&&y<b+h+8;});}
   if(area!=='village'||x<96||x>1952||y<240||y>1310)return false;
   if(x>1285&&x<1400&&!(y>=632&&y<=714))return false;
-  if(PROPS.some(p=>{const[a,b,w,h]=p.block;return x>a-8&&x<a+w+8&&y>b-5&&y<b+h+8;}))return false;
+  if(PROPS.some(p=>{if(p.walkThrough)return false;const[a,b,w,h]=p.block;return x>a-8&&x<a+w+8&&y>b-5&&y<b+h+8;}))return false;
   return true;
  }
  function nearest(p){if(walkable(p.area,p.x,p.y))return point(p.area,p.x,p.y);let best=null,bd=Infinity;const w=p.area==='inside'?1024:WIDTH,h=p.area==='inside'?768:HEIGHT;for(let y=288;y<h;y+=CELL)for(let x=160;x<w;x+=CELL)if(walkable(p.area,x,y)){const d=(x-p.x)**2+(y-p.y)**2;if(d<bd){best=point(p.area,x,y);bd=d;}}return best||{...HOME};}
@@ -125,15 +127,16 @@
   let row=rows[phase];
   if(id==='moss'&&phase===2&&s.discoveries.some(d=>d.createdAt<=time))row=['dream','看看你们照料的梦种花圃','这里有已经长出的植物，想亲眼看看叶子的变化。','water'];
   if(weatherAt(s,time)==='小雨'&&['farm','fishing','pond','lookout','forestHerbs','camp','bench','dream'].includes(row[0]))return{p:SPOTS[home],task:'在屋檐下接着'+rows[0][1],reason:'雨来了，'+n.name+'先把'+({book:'纸页',water:'观察本',basket:'篮子',tool:'工具',cup:'杯子'})[row[3]]+'收进屋檐，再接着自己的事。',gesture:rows[0][3],wish:WISHES[id]};
-  return{p:SPOTS[row[0]],task:row[1],reason:row[2],gesture:row[3],wish:WISHES[id]};
+  return{p:row[0]==='farm'?point('village',id==='moss'?312:650,id==='moss'?665:780):SPOTS[row[0]],task:row[1],reason:row[2],gesture:row[3],wish:WISHES[id]};
  }
  function npc(s,id,at,weatherAt,hourAt){
   const offset=(s.preferences.utcOffsetMinutes||0)*60000,period=3600000,start=Math.floor((at+offset)/period)*period-offset;
   const prev=routine(s,id,start-1,weatherAt,hourAt),next=routine(s,id,start,weatherAt,hourAt),key='routine:'+id+':'+prev.p.name+':'+next.p.name;
-  let points=cache.get(key);if(!points){points=route(prev.p,next.p);cache.set(key,points);if(cache.size>72)cache.delete(cache.keys().next().value);}
+  const offsetById={moss:[-45,15],chestnut:[45,15],reed:[-45,20],fern:[-55,24],ember:[45,24],bean:[0,24],wheat:[-40,18],ink:[0,25],honey:[30,24],peach:[45,15],cloud:[-30,28],tide:[45,20]},[ox,oy]=offsetById[id];const stand=p=>nearest({...p,x:p.x+ox,y:p.y+oy});
+  let points=cache.get(key);if(!points){points=route(stand(prev.p),stand(next.p));cache.set(key,points);if(cache.size>72)cache.delete(cache.keys().next().value);}
   const ms=Math.max(1,distance(points)/72*1000+400),pos=interpolate({points,startedAt:start,endsAt:start+ms},at);
   return{...NPCS[id],id,...pos,task:pos.moving?'正要'+next.task:next.task,reason:next.reason,gesture:next.gesture,wish:next.wish};
  }
 
- return{FOREST_GATE,FOREST_ENTRY,FOREST_PROPS,steer,WIDTH,HEIGHT,SPEED,CELL,HOME,DOOR,SPOTS,PROPS,PLOTS,paths,NPCS,point,dist,walkable,nearest,lineClear,localRoute,route,distance,interpolate,destination,fresh,position,settle,begin,clean,npc};
+ return{FOREST_GATE,FOREST_ENTRY,FOREST_PROPS,steer,WIDTH,HEIGHT,SPEED,CELL,HOME,DOOR,SPOTS,PROPS,PLOTS,plotApproach,talkApproach,paths,NPCS,point,dist,walkable,nearest,lineClear,localRoute,route,distance,interpolate,destination,fresh,position,settle,begin,clean,npc};
 });

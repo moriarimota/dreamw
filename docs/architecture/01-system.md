@@ -100,3 +100,7 @@ letters.js选择已发生事件/梦种并固化来源，hobbies.js保持三步�
 ai.js只组装有限事实、检索聊天并校验回复；ai-ui.js负责材料预览、同意、取消和呈现。ai-core.js统一服务端提示与供应商协议；ai-server.js是本机Node入口，cloudflare/worker.mjs是在线入口及持久额度。聊天记录conversation独立于events/memories，模型从不直接写入世界。四个提议必须通过原invite接口。
 
 个人部署使用随机访问口令，模型密钥在本机DPAPI或Cloudflare Secret中。无自动后台AI、多人账户和云存档。显式桌宠便笺通过带鉴权的/pet写固定本机信匣，由独立适配器读入，云端此路由明确拒绝。具体数据与部署见server/README.md。
+
+## v0.10 场景内小院
+
+garden.js维护临时工具/目标/动作回调和触控投影，不存入世界。village.js提供田格位置与plotApproach；life.gardenAction校验到达再调用countryAction。取消、切换页面与新路径使旧回调失效，奖励仍只由规则结算。village-view对真实阶段、水分和移动距离作出表现；resident图集只替换形象，不改变关系与角色身份。存档schema仍为7，田块索引与数据格式不变。

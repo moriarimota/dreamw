@@ -39,11 +39,16 @@
   function wood(x,y,w,h,horizontal){c.fillStyle='#423e2c66';c.fillRect(x+4,y+5,w,h);c.fillStyle='#614a30';c.fillRect(x,y,w,h);for(let z=2;z<(horizontal?h:w)-2;z+=12){c.fillStyle=z%24?'#9d7d51':'#ad8b5d';c.fillRect(x+(horizontal?2:z),y+(horizontal?z:2),horizontal?w-4:10,horizontal?10:h-4);c.fillStyle='#c0a077';c.fillRect(x+(horizontal?3:z),y+(horizontal?z:4),horizontal?w-6:2,horizontal?1:h-8);}}
   wood(1258,632,164,82,false);for(const y of[627,713]){c.fillStyle='#664b2f';c.fillRect(1255,y,172,6);c.fillStyle='#b89562';c.fillRect(1255,y,172,2);}for(const x of[1260,1406])for(const y of[624,710]){c.fillStyle='#58432d';c.fillRect(x,y,10,16);c.fillStyle='#c4a774';c.fillRect(x,y,10,3);}
   wood(1165,952,120,115,true);
-  for(const p of V.PLOTS){c.fillStyle='#544531';c.fillRect(p.x,p.y,p.w,p.h);for(let y=p.y+5;y<p.y+p.h;y+=10){c.fillStyle='#8a6948';c.fillRect(p.x+2,y,p.w-4,5);c.fillStyle='#ac8558';c.fillRect(p.x+3,y,p.w-6,1);}for(let i=0;i<24;i++){c.fillStyle=i%2?'#ae9465':'#776142';c.fillRect(p.x+rand()*p.w,p.y+rand()*p.h,2,2);}}
+  // A small kitchen garden belongs to the cottage, with a water barrel and stepping stones.
+  c.fillStyle='#8e987455';c.fillRect(321,582,310,224);
+  for(let x=326;x<633;x+=23){c.fillStyle='#6a5137';c.fillRect(x,793,5,23);c.fillStyle='#c3a373';c.fillRect(x,793,2,20);}c.fillStyle='#ad8c5d';c.fillRect(326,799,302,4);
+  c.fillStyle='#564431';c.fillRect(635,719,34,38);c.fillStyle='#9b7a4c';c.fillRect(637,720,30,35);c.strokeStyle='#493b2c';c.lineWidth=2;c.strokeRect(637,728,30,17);c.fillStyle='#83aeb0';c.beginPath();c.ellipse(652,719,15,7,0,0,7);c.fill();c.fillStyle='#c8e0d6';c.fillRect(645,716,9,2);
+  for(let i=0;i<4;i++){c.fillStyle=i%2?'#b2ab89':'#8c9276';c.beginPath();c.ellipse(485,548+i*12,11,5,0,0,7);c.fill();}
+  for(const p of V.PLOTS){c.fillStyle='#b3986c';c.fillRect(p.x-2,p.y-2,p.w+4,p.h+4);c.fillStyle='#544531';c.fillRect(p.x,p.y,p.w,p.h);for(let y=p.y+5;y<p.y+p.h;y+=10){c.fillStyle='#8a6948';c.fillRect(p.x+2,y,p.w-4,5);c.fillStyle='#ac8558';c.fillRect(p.x+3,y,p.w-6,1);}for(let i=0;i<24;i++){c.fillStyle=i%2?'#ae9465':'#776142';c.fillRect(p.x+rand()*p.w,p.y+rand()*p.h,2,2);}}
   c.fillStyle='#675639';c.beginPath();c.ellipse(1770,1070,94,51,0,0,7);c.fill();for(let a=0;a<6.28;a+=.17){c.fillStyle=Math.sin(a*8)>0?'#b1a080':'#8f9270';c.beginPath();c.ellipse(1770+Math.cos(a)*96,1070+Math.sin(a)*53,7,4,0,0,7);c.fill();}
   c.fillStyle='#7e806b';c.fillRect(725,695,11,31);c.fillStyle='#b5b99f';c.beginPath();c.ellipse(730,693,23,11,0,0,7);c.fill();c.fillStyle='#6b999a';c.beginPath();c.ellipse(730,691,18,7,0,0,7);c.fill();
   // A few small groups of wildflowers, with clear paths between them.
-  for(const [px,py]of[[270,670],[600,760],[845,780],[960,880],[1555,998],[1840,765],[420,1080]])for(let i=0;i<30;i++){const x=px+(rand()-.5)*95,y=py+(rand()-.5)*52;if(!V.walkable('village',x,y)||roadDistance(x,y)<52)continue;c.fillStyle='#526c3d';c.fillRect(x,y,2,6);c.fillStyle=i%4?'#e1d8ac':'#b3a3b5';c.fillRect(x-1,y-2,4,3);}
+  for(const [px,py]of[[270,670],[665,810],[845,780],[960,880],[1555,998],[1840,765],[420,1080]])for(let i=0;i<30;i++){const x=px+(rand()-.5)*95,y=py+(rand()-.5)*52;if(!V.walkable('village',x,y)||roadDistance(x,y)<52)continue;c.fillStyle='#526c3d';c.fillRect(x,y,2,6);c.fillStyle=i%4?'#e1d8ac':'#b3a3b5';c.fillRect(x-1,y-2,4,3);}
   const shade=c.createLinearGradient(0,0,0,315);shade.addColorStop(0,'#233d32cc');shade.addColorStop(1,'#233d3200');c.fillStyle=shade;c.fillRect(0,0,W,315);tex.refresh();
  }
  function paintForest(sc,V){

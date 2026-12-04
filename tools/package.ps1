@@ -66,7 +66,7 @@ $requiredRuntimeFiles = @(
     'server/cloudflare/package.json',
     'server/cloudflare/package-lock.json',
     'integrations/dangdang/dreamw_bridge.py',
-    'game/ai.js',
+    'game/garden.js', 'game/garden.css', 'game/assets/residents-v2.png', 'game/ai.js',
     'game/ai-ui.js',
     'game/living.css',
     'game/kitchen.js',

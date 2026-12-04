@@ -39,3 +39,6 @@
 
 - [v0.9生活与AI验收](development/08-ai-life-v9-verification.md)：新接口、旧档、桌宠及真实联网边界。
 - [AI连接与手机部署](../server/README.md)：本机助手、Cloudflare、口令与用量。
+
+- [v0.10家门口的小院](design/14-home-garden-v10.md)：场景种植、田地迁移、居民美术与交谈。
+- [v0.10验收记录](development/09-v10-verification.md)：操作、旧档、手机尺寸与发布边界。
