@@ -27,6 +27,7 @@ jobs:
           node tests/life-tests.js
           node tests/storage-tests.js
           node tests/offline-tests.js
+          node --test tests/offline-ui-tests.js
           node --test tests/garden-tests.js
           node --test tests/ai-tests.js tests/cloudflare-tests.mjs
           python tests/dangdang-bridge-tests.py

@@ -104,3 +104,5 @@ ai.js只组装有限事实、检索聊天并校验回复；ai-ui.js负责材料�
 ## v0.10 场景内小院
 
 garden.js维护临时工具/目标/动作回调和触控投影，不存入世界。village.js提供田格位置与plotApproach；life.gardenAction校验到达再调用countryAction。取消、切换页面与新路径使旧回调失效，奖励仍只由规则结算。village-view对真实阶段、水分和移动距离作出表现；resident图集只替换形象，不改变关系与角色身份。存档schema仍为7，田块索引与数据格式不变。
+
+v0.10.1离线更新按清单指纹验证并复用旧资源，逐文件保留下载，三路限流与无数据超时；清单由tools/update-offline-manifest.js生成。完整安装仍等待当前世界保存后激活，旧缓存及私人存档不被清理。offline.js对连接和安装分别限时，并持续呈现进度。

@@ -1,0 +1,18 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../game/offline.js'),'utf8');
+function setup(reg,save=async()=>true){
+ class Element{constructor(){this.children=[];this.isConnected=true;this.textContent='';}append(...children){this.children.push(...children);}setAttribute(){}}
+ class Channel{constructor(){this.port1={close(){}};this.port2={postMessage:data=>this.port1.onmessage?.({data})};}}
+ const listeners={},timers=new Set(),host=new Element();let reloads=0;
+ const service={register:async()=>reg,addEventListener:(type,f)=>(listeners[type]??=[]).push(f),removeEventListener:(type,f)=>{listeners[type]=(listeners[type]||[]).filter(x=>x!==f);}};
+ const context={navigator:{serviceWorker:service,storage:{}},document:{createElement:()=>new Element()},isSecureContext:true,location:{reload(){reloads++;}},MessageChannel:Channel,setTimeout:(fn,ms)=>{const id=setTimeout(fn,ms===15000?25:ms===60000?50:ms===1500?100000:ms);timers.add(id);return id;},clearTimeout:id=>{clearTimeout(id);timers.delete(id);}};
+ vm.createContext(context);vm.runInContext(source,context);context.WitchOffline.panel(host,{save,exportSave(){}});
+ return{button:name=>host.children.find(e=>e.textContent===name),get text(){return host.children[1].textContent;},emit(type,data){for(const f of listeners[type]||[])f(data);},get reloads(){return reloads;},close(){host.isConnected=false;for(const t of timers)clearTimeout(t);}};
+}
+function worker(){return{state:'installed',messages:[],postMessage(data,ports){this.messages.push(data.type);if(data.type==='STATUS')ports[0].postMessage({complete:true,version:'0.10.1',count:68,total:68});}};}
+test('an already downloaded update activates only after the current save finishes',async()=>{const w=worker();let resolveSave,updates=0;const ui=setup({waiting:w,update:async()=>updates++},()=>new Promise(resolve=>resolveSave=resolve));try{const done=ui.button('检查游戏更新').onclick();await new Promise(r=>setImmediate(r));assert(!w.messages.includes('ACTIVATE'));resolveSave(true);await done;assert(w.messages.includes('ACTIVATE'));assert.equal(updates,0);ui.emit('controllerchange',{});assert.equal(ui.reloads,1);}finally{ui.close();}});
+test('save failure never activates or reloads the game',async()=>{const w=worker(),ui=setup({waiting:w},async()=>false);try{await ui.button('检查游戏更新').onclick();assert.match(ui.text,/存档未保存/);assert(!w.messages.includes('ACTIVATE'));ui.emit('controllerchange',{});assert.equal(ui.reloads,0);}finally{ui.close();}});
+test('a stalled update check times out and re-enables the button',async()=>{const ui=setup({active:worker(),update:()=>new Promise(()=>{})});try{const b=ui.button('检查游戏更新');await b.onclick();assert.equal(b.disabled,false);assert.match(ui.text,/连接较慢/);}finally{ui.close();}});
+test('download progress remains visible while the update button is busy',async()=>{const w=worker(),ui=setup({active:w,update:()=>new Promise(()=>{})});try{const task=ui.button('检查游戏更新').onclick();ui.emit('message',{data:{type:'WITCH_UPDATE_PROGRESS',count:45,total:68,reused:40,phase:'downloading'}});assert.match(ui.text,/45 \/ 68/);assert.match(ui.text,/40/);await task;}finally{ui.close();}});
+test('install timeout removes listeners and allows a later retry',async()=>{const listeners=new Set(),w={state:'installing',addEventListener:(t,f)=>listeners.add(f),removeEventListener:(t,f)=>listeners.delete(f),postMessage(){}},ui=setup({installing:w});try{await ui.button('检查游戏更新').onclick();assert.match(ui.text,/还在下载/);assert.equal(listeners.size,0);assert.equal(ui.button('检查游戏更新').disabled,false);}finally{ui.close();}});
