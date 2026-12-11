@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>旧版升级保留存档验证</title><style>body{font:16px/1.6 system-ui;background:#eee8d8;color:#304938}button{padding:14px}iframe{width:402px;height:874px;border:0}pre{white-space:pre-wrap}</style>
-<h1>0.8.1 → 当前版升级验证</h1><p>只使用本机 18767 的隔离测试存档。</p><button id="run">运行旧版升级验证</button><pre id="result">等待开始</pre><iframe id="game" title="隔离游戏"></iframe>
+<h1>0.8.1 → 当前版升级验证</h1><p>只使用本机 18767 的隔离测试存档。</p><button id="run">运行旧版升级验证</button><button id="continue-checks" hidden>继续验证</button><pre id="result">等待开始</pre><iframe id="game" title="隔离游戏"></iframe>
 <script>
-const output=document.getElementById('result'),frame=document.getElementById('game'),key='witchlife-world-v2',results=[];let latest;
-navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='WITCH_UPDATE_PROGRESS'){latest=e.data;output.textContent=results.join('\n')+'\n准备新版 '+latest.count+'/'+latest.total+'，复用 '+latest.reused;}});
+const output=document.getElementById('result'),frame=document.getElementById('game'),key='witchlife-world-v2',results=[];let latest,completion;
+navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='WITCH_UPDATE_PROGRESS'){latest=e.data;if(latest.complete)completion??=latest;output.textContent=results.join('\n')+'\n准备新版 '+latest.count+'/'+latest.total+'，复用 '+latest.reused;}});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async fn=>{for(let i=0;i<1200;i++){if(await fn())return;await wait(100);}throw Error('等待超过 120 秒');},assert=(v,m)=>{if(!v)throw Error(m);},log=t=>{results.push(t);output.textContent=results.join('\n');};
 document.getElementById('run').onclick=async()=>{
  assert(location.hostname==='127.0.0.1'&&location.port==='18767','仅限隔离测试服务');document.getElementById('run').disabled=true;const backup=localStorage.getItem(key);
@@ -14,13 +14,21 @@ document.getElementById('run').onclick=async()=>{
   await until(async()=>{const r=await navigator.serviceWorker.getRegistration('/game/');return r?.active?.state==='activated';});
   let oldStatus;await until(async()=>{oldStatus=await frame.contentWindow.WitchOffline.status();return oldStatus.complete;});assert(oldStatus.version==='0.8.1','旧缓存未建立');log('PASS 建立真实 0.8.1 游戏与65项离线缓存');
   const before=JSON.parse(localStorage.getItem(key)),marker=before.fragments[0].text;
-  await fetch('/test-mode/current',{method:'POST'});frame.contentDocument.getElementById('settings').click();
+  await fetch('/test-mode/failed-asset',{method:'POST'});frame.contentDocument.getElementById('settings').click();
   const update=[...frame.contentDocument.querySelectorAll('button')].find(b=>b.textContent==='检查游戏更新');assert(update,'旧版缺少更新按钮');update.click();
+  await until(()=>frame.contentDocument?.getElementById('retry'));
+  await until(()=>frame.contentDocument.getElementById('state')?.textContent.includes('部分素材未下载完成'));
+  assert(!frame.contentDocument.getElementById('retry').disabled,'失败后应可重试');
+  assert(JSON.parse(localStorage.getItem(key)).fragments.some(f=>f.text===marker),'恢复页修改了原存档');
+  frame.contentDocument.getElementById('show-backup').click();assert(frame.contentDocument.getElementById('backup-text').value===localStorage.getItem(key),'恢复页备份未保留原文');
+  log('PASS 素材下载失败仍进入恢复页，错误可见、可重试、可导出原文');
+  if(new URLSearchParams(location.search).has('pause'))await new Promise(resolve=>{const button=document.getElementById('continue-checks');button.hidden=false;button.onclick=()=>{button.hidden=true;resolve();};});
+  await fetch('/test-mode/current',{method:'POST'});frame.contentDocument.getElementById('retry').click();
   await until(()=>frame.contentDocument?.getElementById('garden-home'));
-  let current;await until(async()=>{current=await frame.contentWindow.WitchOffline?.status();return current?.complete&&current.version==='0.10.1';});
+  let current;await until(async()=>{current=await frame.contentWindow.WitchOffline?.status();return current?.complete&&current.version==='0.10.2';});
   const after=JSON.parse(localStorage.getItem(key));assert(after.fragments.some(f=>f.text===marker),'梦种丢失');assert(after.avatar.kind===before.avatar.kind&&after.preferences.name===before.preferences.name,'伙伴身份变化');
-  const counts=await(await fetch('/test-counts')).json();assert(latest?.reused>0&&counts.current<5000000,'新增下载超过5MB '+JSON.stringify({counts,latest}));log('PASS 旧按钮切换到 0.10.1，68项离线就绪，复用 '+latest.reused+' 项');log('PASS 梦种原文、角色身份与名字保留');
-  await until(()=>frame.contentDocument?.getElementById('village-world')?.dataset.ready==='true');frame.contentDocument.getElementById('settings').click();await until(()=>frame.contentDocument.querySelector('.offline-state')?.textContent.includes('0.10.1'));log('PASS 新版更新面板可见');log('网络字节统计 '+JSON.stringify(await(await fetch('/test-counts')).json()));log('4/4 passed');
+  const counts=await(await fetch('/test-counts')).json();assert(completion?.reused>0&&counts.current<5000000,'新增下载超过5MB '+JSON.stringify({counts,completion}));log('PASS 重试后切换到 0.10.2，68项离线就绪，复用 '+completion.reused+' 项');log('PASS 梦种原文、角色身份与名字保留');
+  await until(()=>frame.contentDocument?.getElementById('village-world')?.dataset.ready==='true');frame.contentDocument.getElementById('settings').click();await until(()=>frame.contentDocument.querySelector('.offline-state')?.textContent.includes('0.10.2'));log('PASS 新版更新面板可见');log('网络字节统计 '+JSON.stringify(await(await fetch('/test-counts')).json()));log('5/5 passed');
  }catch(e){log('FAIL '+e.message);}finally{
   frame.remove();for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope===location.origin+'/game/')await r.unregister();for(const name of await caches.keys())if(name.startsWith('witchlife-offline-'))await caches.delete(name);if(backup===null)localStorage.removeItem(key);else localStorage.setItem(key,backup);
  }

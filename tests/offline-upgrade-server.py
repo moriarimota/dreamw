@@ -22,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError): pass
     def do_POST(self):
         global mode
-        if self.path not in ('/test-mode/old','/test-mode/current'):
+        if self.path not in ('/test-mode/old','/test-mode/current','/test-mode/failed-asset'):
             self.send(b'{}',status=404);return
         mode=self.path.rsplit('/',1)[1]
         if mode=='old':counts.update(old=0,current=0)
@@ -38,7 +38,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send(subprocess.check_output(['node','-e',script],cwd=ROOT));return
         if not path.startswith('/game/') or path[6:] not in public:
             self.send(b'{}',status=404);return
-        relative=path[6:];version=mode
+        relative=path[6:];version='old' if mode=='old' else 'current'
+        if mode=='failed-asset' and relative=='assets/residents-v2.png':
+            self.send(b'test network failure',status=503);return
         try:
             data=subprocess.check_output(['git','show',OLD+':game/'+relative],cwd=ROOT,stderr=subprocess.DEVNULL) if version=='old' else (ROOT/'game'/relative).read_bytes()
         except (subprocess.CalledProcessError,FileNotFoundError):

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20382e"><title>梦乡 · 正在接回你的生活</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#efe9db;color:#294638;font:16px/1.7 system-ui,-apple-system,sans-serif;padding:calc(28px + env(safe-area-inset-top)) 22px 32px}main{max-width:480px;margin:8vh auto}small{color:#6c786d}h1{font-size:26px;line-height:1.4}p{overflow-wrap:anywhere}progress{width:100%;height:12px;accent-color:#53785b}button{display:block;width:100%;margin:12px 0;padding:14px;border:1px solid #9ba992;border-radius:14px;background:#f9f6ed;color:#294638;font:inherit}button.primary{background:#365f49;color:white}button:disabled{opacity:.6}textarea{width:100%;min-height:180px}details{margin-top:22px}#state{min-height:3.4em}#backup-state{font-size:14px}</style>
+<main><small>梦乡 · 更新恢复</small><h1>正在接回你的生活</h1><p>游戏内容会继续下载。这个页面不创建新世界，也不修改你的存档。</p><progress id="progress" value="0" max="68"></progress><p id="state" role="status">正在连接下载，请保持联网和页面打开……</p><button id="retry" class="primary">继续下载</button><button id="backup">导出原存档备份</button><p id="backup-state"></p><details><summary>下载卡住时</summary><p>可以切换 Wi-Fi 或蜂窝网络，再点“继续下载”。已完成的文件会保留。请保留原图标和网站数据。</p><p id="diagnostic"></p><button id="show-backup">显示备份文本</button><textarea id="backup-text" aria-label="原存档备份文本" readonly hidden></textarea></details></main>
+<script>
+(function(){'use strict';
+ const byId=id=>document.getElementById(id),state=byId('state'),retry=byId('retry'),bar=byId('progress');let timer,request=0,entering=false;
+ function saveText(){try{const text=localStorage.getItem('witchlife-world-v2');if(!text)throw Error('这个入口暂未找到原存档。请保留平时玩的图标，不要新建世界。');return text;}catch(error){byId('backup-state').textContent=error.message;return null;}}
+ function timeout(){clearTimeout(timer);timer=setTimeout(()=>{retry.disabled=false;state.textContent='暂时没有收到下载进度。请检查网络，再点继续下载；原存档未被修改。';},25000);}
+ function render(info){if(!info)return;bar.max=info.total||68;bar.value=info.count||0;byId('diagnostic').textContent='目标版本 '+(info.version||'未知')+' · '+(info.count||0)+' / '+(info.total||68)+(info.file?' · '+info.file:'');
+  if(info.complete){clearTimeout(timer);if(!entering){entering=true;state.textContent='内容已就绪，正在回到游戏……';location.reload();}return;}
+  if(info.phase==='failed'){clearTimeout(timer);retry.disabled=false;state.textContent=info.error||'下载没有完成，请重试。';return;}
+  state.textContent='正在准备 '+(info.count||0)+' / '+(info.total||68)+' 项内容'+(info.reused?'，已复用 '+info.reused+' 项':'')+'。';timeout();
+ }
+ navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='WITCH_UPDATE_PROGRESS')render(event.data);});
+ async function start(){const current=++request;retry.disabled=true;state.textContent='正在连接下载，请保持页面打开……';timeout();try{const registration=await navigator.serviceWorker.getRegistration();if(current!==request)return;const worker=navigator.serviceWorker.controller||registration?.active;if(!worker)throw Error('暂未连接到更新服务，请从原图标重新打开。');worker.postMessage({type:'PREPARE'});}catch(error){clearTimeout(timer);retry.disabled=false;state.textContent=error.message;}}
+ retry.onclick=start;
+ byId('backup').onclick=()=>{const text=saveText();if(text===null)return;const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='梦乡-原存档备份-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);byId('backup-state').textContent='已发起导出，请在手机中保存到“文件”。没有出现保存窗口时，可展开下方并复制备份文本。';};
+ byId('show-backup').onclick=()=>{const text=saveText();if(text===null)return;byId('backup-text').value=text;byId('backup-text').hidden=false;};
+ start();
+})();
+</script></html>
