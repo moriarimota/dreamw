@@ -10,10 +10,20 @@
  function render(info){if(!info)return;bar.max=info.total||68;bar.value=info.count||0;byId('diagnostic').textContent='目标版本 '+(info.version||'未知')+' · '+(info.count||0)+' / '+(info.total||68)+(info.file?' · '+info.file:'');
   if(info.complete){clearTimeout(timer);if(!entering){entering=true;state.textContent='内容已就绪，正在回到游戏……';location.reload();}return;}
   if(info.phase==='failed'){clearTimeout(timer);retry.disabled=false;state.textContent=info.error||'下载没有完成，请重试。';return;}
-  state.textContent='正在准备 '+(info.count||0)+' / '+(info.total||68)+' 项内容'+(info.reused?'，已复用 '+info.reused+' 项':'')+'。';timeout();
+  const size=n=>(n/1024/1024).toFixed(2)+' MB',stages={checking:'正在核对已有内容',connecting:'正在连接下载',retrying:'连接中断，正在重新连接',receiving:'正在下载',verifying:'下载完成，正在校验',storing:'正在保存离线内容'};
+  state.textContent='已完成 '+(info.count||0)+' / '+(info.total||68)+' 项。'+(stages[info.stage]||'正在准备内容')+(info.stage==='receiving'?' '+size(info.received||0)+(info.expected?' / '+size(info.expected):''):'')+'……';timeout();
  }
  navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='WITCH_UPDATE_PROGRESS')render(event.data);});
- async function start(){const current=++request;retry.disabled=true;state.textContent='正在连接下载，请保持页面打开……';timeout();try{const registration=await navigator.serviceWorker.getRegistration();if(current!==request)return;const worker=navigator.serviceWorker.controller||registration?.active;if(!worker)throw Error('暂未连接到更新服务，请从原图标重新打开。');worker.postMessage({type:'PREPARE'});}catch(error){clearTimeout(timer);retry.disabled=false;state.textContent=error.message;}}
+ navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(!entering){entering=true;location.reload();}});
+ function bounded(promise){let timer;return Promise.race([promise,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('连接更新服务超时，请点继续下载。')),8000);})]).finally(()=>clearTimeout(timer));}
+ const watched=new WeakSet();
+ function checkUpdate(registration){
+  if(!registration)return;
+  const activate=()=>registration.waiting?.postMessage({type:'ACTIVATE'});
+  if(!watched.has(registration)&&registration.addEventListener){watched.add(registration);registration.addEventListener('updatefound',()=>{registration.installing?.addEventListener('statechange',activate);});}
+  activate();if(registration.update)bounded(registration.update()).then(activate).catch(()=>{});
+ }
+ async function start(){const current=++request;retry.disabled=true;state.textContent='正在连接下载，请保持页面打开……';timeout();try{const registration=await bounded(navigator.serviceWorker.getRegistration());if(current!==request)return;checkUpdate(registration);const worker=navigator.serviceWorker.controller||registration?.active;if(!worker)throw Error('暂未连接到更新服务，请从原图标重新打开。');worker.postMessage({type:'PREPARE'});}catch(error){clearTimeout(timer);retry.disabled=false;state.textContent=error.message;}}
  retry.onclick=start;
  byId('backup').onclick=()=>{const text=saveText();if(text===null)return;const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='梦乡-原存档备份-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);byId('backup-state').textContent='已发起导出，请在手机中保存到“文件”。没有出现保存窗口时，可展开下方并复制备份文本。';};
  byId('show-backup').onclick=()=>{const text=saveText();if(text===null)return;byId('backup-text').value=text;byId('backup-text').hidden=false;};

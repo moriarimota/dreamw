@@ -43,4 +43,4 @@
 - [v0.10家门口的小院](design/14-home-garden-v10.md)：场景种植、田地迁移、居民美术与交谈。
 - [v0.10验收记录](development/09-v10-verification.md)：操作、旧档、手机尺寸与发布边界。
 - [v0.10.1旧版升级修复](development/10-update-recovery-v101.md)：保留存档、素材复用与中断续传。
-- [v0.10.2更新恢复入口](development/11-update-recovery-v102.md)：轻量入口、失败重试与原文备份。
+- [v0.10.2–0.10.3更新恢复入口](development/11-update-recovery-v102.md)：轻量入口、失败重试与原文备份。

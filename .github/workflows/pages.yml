@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p public/assets public/vendor
           cp game/garden.js game/garden.css public/
-          cp game/assets/residents-v2.png public/assets/
+          cp game/assets/residents-v2.png game/assets/residents-v2.webp public/assets/
           cp game/ai.js game/ai-ui.js game/living.css public/
           cp game/seasons.js game/letters.js game/festival-games.js game/festival-ui.js game/field-ui.js game/seasons.css public/
           cp game/kitchen.js game/library.js game/life-ui.js public/
